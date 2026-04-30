@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Password Strength Analyzer</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #2c3e50, #4ca1af);
+        text-align: center;
+        padding: 50px;
+        color: white;
+    }
+
+    .container {
+        background: white;
+        color: black;
+        padding: 30px;
+        border-radius: 15px;
+        width: 400px;
+        margin: auto;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+        margin-bottom: 20px;
+    }
+
+    input {
+        width: 90%;
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+    }
+
+    .strength {
+        margin-top: 15px;
+        font-weight: bold;
+    }
+
+    .weak { color: red; }
+    .medium { color: orange; }
+    .strong { color: green; }
+
+    ul {
+        text-align: left;
+        margin-top: 15px;
+    }
+
+    .suggestion {
+        margin-top: 15px;
+        background: #f4f4f4;
+        padding: 10px;
+        border-radius: 8px;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🔐 Password Strength Analyzer</h1>
+
+    <input type="password" id="password" placeholder="Enter your password" oninput="checkPassword()">
+
+    <div id="strengthText" class="strength"></div>
+
+    <ul id="checks"></ul>
+
+    <div id="suggestion" class="suggestion"></div>
+</div>
+
+<script>
+function checkPassword() {
+    let pwd = document.getElementById("password").value;
+    let strengthText = document.getElementById("strengthText");
+    let checks = document.getElementById("checks");
+    let suggestion = document.getElementById("suggestion");
+
+    let score = 0;
+    let messages = [];
+
+    // Length check
+    if (pwd.length >= 8) {
+        score++;
+    } else {
+        messages.push("Use at least 8 characters");
+    }
+
+    // Uppercase
+    if (/[A-Z]/.test(pwd)) {
+        score++;
+    } else {
+        messages.push("Add uppercase letters");
+    }
+
+    // Lowercase
+    if (/[a-z]/.test(pwd)) {
+        score++;
+    } else {
+        messages.push("Add lowercase letters");
+    }
+
+    // Numbers
+    if (/[0-9]/.test(pwd)) {
+        score++;
+    } else {
+        messages.push("Include numbers");
+    }
+
+    // Special characters
+    if (/[\W]/.test(pwd)) {
+        score++;
+    } else {
+        messages.push("Use special characters (!@#$...)");
+    }
+
+    // Strength display
+    if (score <= 2) {
+        strengthText.innerHTML = "Weak Password";
+        strengthText.className = "strength weak";
+    } else if (score <= 4) {
+        strengthText.innerHTML = "Medium Strength";
+        strengthText.className = "strength medium";
+    } else {
+        strengthText.innerHTML = "Strong Password";
+        strengthText.className = "strength strong";
+    }
+
+    // Show missing checks
+    checks.innerHTML = "";
+    messages.forEach(msg => {
+        let li = document.createElement("li");
+        li.textContent = msg;
+        checks.appendChild(li);
+    });
+
+    // Suggest strong password
+    if (score < 5) {
+        suggestion.innerHTML = "<b>Suggestion:</b> " + generatePassword();
+    } else {
+        suggestion.innerHTML = "Great! Your password is strong.";
+    }
+}
+
+// Generate strong password
+function generatePassword() {
+    let chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
+    let password = "";
+
+    for (let i = 0; i < 12; i++) {
+        password += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+
+    return password;
+}
+</script>
+
+</body>
+</html>
